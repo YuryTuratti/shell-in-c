@@ -226,12 +226,12 @@ O objetivo é evoluir o Shell do Yury para um shell mais completo.
 
 ### Execução de processos
 
-* [ ] Executar comandos externos
-* [ ] `fork()`
-* [ ] `execvp()`
-* [ ] `waitpid()`
-* [ ] Gerenciamento de processos
-* [ ] Tratamento de sinais
+* [x] Executar comandos externos
+* [x] `fork()`
+* [x] `execvp()`
+* [x] `waitpid()`
+* [x] Gerenciamento de processos
+* [x] Tratamento de sinais
 
 ### Parsing
 
