@@ -11,19 +11,21 @@ int main(void){
 
     char comando[1024];
     char *args[MAX_ARGS];
-    char *home = NULL;
 
-    buscar_home(&home);
-    builtins_init();// salvando o caminho original
+    builtins_init(); // salva a HOME do usuario
 
     while(1){
         printf("\033[32mshell-do-yury\033[0m >");
 
-        fgets(comando, 1024, stdin);
+        // fgets retorna NULL no EOF (Ctrl+D) ou em erro: encerra o shell
+        if(fgets(comando, sizeof(comando), stdin) == NULL){
+            printf("\n");
+            break;
+        }
         comando[strcspn(comando,"\n")] = '\0';
         
         div_args(comando,args);
-        enterpretador(args,home);
+        enterpretador(args);
     }
 
     return 0;

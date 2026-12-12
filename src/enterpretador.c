@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void enterpretador(char *args[],char *home){
+void enterpretador(char *args[]){
     
     if(args[0] == NULL)
         return;

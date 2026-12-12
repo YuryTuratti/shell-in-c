@@ -8,6 +8,10 @@
 #define TAMANHO_PATH 1024
 #define MAX_ARGS 64
 
+#ifndef HELP_PATH
+    #define HELP_PATH "docs/help.txt"
+#endif
+
 #if defined(_WIN32) || defined(_WIN64)
 
     #include <direct.h>
@@ -67,71 +71,51 @@ int executar_builtins(char *args[]){
     return 0;
 }
 
-int buscar_home(char **caminho){
-
-    char *env_home = getenv(ENV_HOME);
-
-    // caso nao tenha encontrado a home
-    if(env_home == NULL) {
-        printf("Erro ao buscar a home\n");
-        *caminho = NULL;
-        return 0;
-    }
-    //descobrir o tamanho da string
-    size_t tam = strlen(env_home) + 1;
-
-    // alocando o tamanho do ponteiro que esta na main
-    *caminho = (char*) malloc(tam);
-
-    if(*caminho == NULL){
-        printf("Erro ao alocar a memória da home(main)");
-        return 0;
-    }
-    // copia do caminho para a memória recem alocada
-    strcpy(*caminho,env_home);
-
-    return 1;
-}
-
 //---------------------------------------------------------//
 
 void builtins_init(void){
-   
-    //getcwd(buffer, tamanho): Copia o caminho do diretório de trabalho atual para dentro do buffer.
-    if(GET_CURRENT_DIR(home_global, TAMANHO_PATH) != NULL)
-        printf("caminho original : %s\n", home_global);
-    else 
-        printf("Erro ao salvar o caminho original\n");
+
+    // busca a HOME do usuario na variavel de ambiente (HOME no Linux, USERPROFILE no Windows)
+    char *env_home = getenv(ENV_HOME);
+
+    if(env_home == NULL || strlen(env_home) >= TAMANHO_PATH){
+        printf("\033[31mErro ao buscar a home\033[0m\n");
+        home_global[0] = '\0';
+        return;
+    }
+
+    strcpy(home_global, env_home);
 }
 
 //---------------------------------------------------------//
 
 void cmd_cd(char *args[]){
 
-    if(strcmp(args[0], "cd") == 0){
+    if(args[1] != NULL && args[2] != NULL){
+        printf("\033[31mArgumentos demais\033[0m\n");
+        return;
+    }
 
-        //precisa existir exatamente um argumento
-        if(args[1] != NULL && args[2] == NULL){
-            
-            if(strcmp(args[1], "~") == 0){
-                if(CHANGE_DIR(home_global) == 0){
-                    printf("Diretorio alterado para a home com sucesso!\n");
-                }
-                else{
-                    printf("\033[31mErro ao tentar ir para a Home!\033[0m\n");
-                }
-            }
-            else if(CHANGE_DIR(args[1]) == 0){
-                printf("Diretorio alterado com sucesso!\n");
-            }
-            else{
-                printf("\033[31mErro ao tentar alterar o diretorio\033[0m\n");
-            }
-        }    
-        //entra somente se ele tiver passado outro argumento ou diretorio errado
-        else{
-            printf("\033[31mArgumento nao permitido\033[0m\n");
+    // "cd" sozinho ou "cd ~" vai para a HOME
+    if(args[1] == NULL || strcmp(args[1], "~") == 0){
+
+        if(home_global[0] == '\0'){
+            printf("\033[31mHOME nao definida\033[0m\n");
         }
+        else if(CHANGE_DIR(home_global) == 0){
+            printf("Diretorio alterado para a home com sucesso!\n");
+        }
+        else{
+            printf("\033[31mErro ao tentar ir para a Home!\033[0m\n");
+        }
+        return;
+    }
+
+    if(CHANGE_DIR(args[1]) == 0){
+        printf("Diretorio alterado com sucesso!\n");
+    }
+    else{
+        perror("cd");
     }
 }
 
@@ -175,11 +159,9 @@ void cmd_help(char *args[]){
         return;
     }
     else{
-        char caminho_help[TAMANHO_PATH];
-        
-        strcpy(caminho_help,"../docs/help.txt");
-        
-        FILE *arquivo = fopen(caminho_help, "r");
+        // HELP_PATH vem do Makefile (caminho absoluto), assim o help funciona
+        // de qualquer diretorio, mesmo depois de um cd
+        FILE *arquivo = fopen(HELP_PATH, "r");
 
         if(arquivo == NULL){
             printf("Erro ao abrir o arquivo de ajuda\n");

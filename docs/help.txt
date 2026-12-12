@@ -1,13 +1,13 @@
 ================ SHELL-DO-YURY HELP ================
 
 cd <diretorio>     Muda o diretorio atual
-cd ~               Vai para a HOME
+cd  |  cd ~        Vai para a HOME
 cd ..              Muda para o diretorio Pai
 clear              Limpa o terminal
 pwd                Mostra o diretorio atual
 mkdir <nome>       Cria uma pasta no Diretorio atual
-delete <nome>      Deleta diretorio completo(arquivos,etc)
-rm <nome>          Deleta arquivos('main.c','teste.py',etc)
+delete <nome>      Deleta um diretorio vazio
+rm <nome>          Deleta arquivos (comando externo do sistema)
 ls                 Listar arquivos do diretorio atual
 ls -la             Listar aquivos ocultos
 help               Mostra esta mensagem

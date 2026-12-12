@@ -46,12 +46,13 @@ Exemplo:
 cd projetos
 ```
 
-### `cd ~`
+### `cd ~` ou `cd`
 
 Vai para a pasta `HOME` do usuário.
 
 ```bash
 cd ~
+cd
 ```
 
 ### `pwd`
@@ -72,13 +73,11 @@ mkdir nome_da_pasta
 
 ### `delete`
 
-Remove um arquivo ou diretório.
+Remove um diretório **vazio**. Para apagar arquivos, use o `rm` do sistema.
 
 ```bash
 delete nome
 ```
-
-> ⚠️ O comando ainda está em desenvolvimento. Utilize com cuidado.
 
 ### `clear`
 
@@ -159,7 +158,7 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
           │                     │
           ▼                     ▼
    Comandos internos      Comandos externos
-          │                (em desenvolvimento)
+          │              (fork + execvp + waitpid)
           ▼
    cd / pwd / mkdir
    clear / help
@@ -180,45 +179,40 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
 ## Estrutura do projeto
 
 ```text
-Shell-do-Yury/
-├── shell.h
-├── shell.c
-├── help.txt
-├── main.c
+mini_shell_new/
+├── include/
+│   ├── builtins.h
+│   ├── enterpretador.h
+│   ├── process.h
+│   └── utils.h
+├── src/
+│   ├── main.c           # loop principal (prompt + leitura)
+│   ├── utils.c          # div_args(): separa o comando em argumentos
+│   ├── enterpretador.c  # decide entre builtin e comando externo
+│   ├── builtins.c       # cd, pwd, ls, mkdir, delete, clear, help, exit
+│   └── process.c        # comandos externos com fork/execvp/waitpid
+├── docs/
+│   └── help.txt
+├── Makefile
 └── README.md
 ```
-
-A estrutura poderá ser modificada conforme novas funcionalidades forem implementadas.
 
 ## Compilação
 
 ### Linux / macOS
 
-Utilizando GCC:
-
 ```bash
-gcc main.c shell.c -o shell
+make          # compila e gera o executável ./shell
+make run      # compila e executa
+make debug    # compila com -g e AddressSanitizer
+make clean    # remove build/ e o executável
 ```
 
-Executar:
-
-```bash
-./shell
-```
+> O caminho do `help.txt` é definido em tempo de compilação, então o comando `help` funciona de qualquer diretório.
 
 ### Windows
 
-Utilizando MinGW:
-
-```bash
-gcc main.c shell.c -o shell.exe
-```
-
-Executar:
-
-```bash
-shell.exe
-```
+O suporte a Windows ainda não está funcional: a execução de comandos externos usa `fork()`, que não existe no Windows.
 
 ## Roadmap
 
@@ -231,7 +225,7 @@ O objetivo é evoluir o Shell do Yury para um shell mais completo.
 * [x] `execvp()`
 * [x] `waitpid()`
 * [x] Gerenciamento de processos
-* [x] Tratamento de sinais
+* [ ] Tratamento de sinais
 
 ### Parsing
 
