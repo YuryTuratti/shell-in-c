@@ -152,7 +152,7 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
              Array de argumentos
                      │
                      ▼
-              enterpretador()
+              interpretador()
                      │
           ┌──────────┴──────────┐
           │                     │
@@ -182,13 +182,13 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
 mini_shell_new/
 ├── include/
 │   ├── builtins.h
-│   ├── enterpretador.h
+│   ├── interpretador.h
 │   ├── process.h
 │   └── utils.h
 ├── src/
 │   ├── main.c           # loop principal (prompt + leitura)
 │   ├── utils.c          # div_args(): separa o comando em argumentos
-│   ├── enterpretador.c  # decide entre builtin e comando externo
+│   ├── interpretador.c  # decide entre builtin e comando externo
 │   ├── builtins.c       # cd, pwd, ls, mkdir, delete, clear, help, exit
 │   └── process.c        # comandos externos com fork/execvp/waitpid
 ├── docs/

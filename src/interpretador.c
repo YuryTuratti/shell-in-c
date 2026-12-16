@@ -1,11 +1,9 @@
-#include "../include/enterpretador.h"
+#include "../include/interpretador.h"
 #include "../include/builtins.h"
 #include "../include/process.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
+#include <stddef.h>
 
-void enterpretador(char *args[]){
+void interpretador(char *args[]){
     
     if(args[0] == NULL)
         return;

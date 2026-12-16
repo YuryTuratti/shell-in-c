@@ -1,5 +1,4 @@
 #include "../include/builtins.h"
-#include "../include/enterpretador.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

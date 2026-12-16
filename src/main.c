@@ -1,4 +1,4 @@
-#include "../include/enterpretador.h"
+#include "../include/interpretador.h"
 #include "../include/utils.h"
 #include "../include/builtins.h"
 #include <stdio.h>
@@ -41,7 +41,7 @@ int main(void){
         comando[strcspn(comando,"\n")] = '\0';
         
         div_args(comando,args);
-        enterpretador(args);
+        interpretador(args);
     }
 
     return 0;
