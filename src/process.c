@@ -1,5 +1,6 @@
 #include "../include/process.h"
 #include <stdio.h>
+#include <signal.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -16,6 +17,9 @@ void cmd_externo(char *args[]){
     }
     // = 0 processo filho criado
     if(pid == 0){
+        // restaura o Ctrl+C padrao no filho (o SIG_IGN do shell seria herdado pelo execvp)
+        signal(SIGINT, SIG_DFL);
+
         //se for executado o processo sera executado e voltara para a main 
         execvp(args[0],args);
 

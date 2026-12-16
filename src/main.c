@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <signal.h>
 
 int main(void){
 
@@ -11,6 +12,9 @@ int main(void){
     char *args[MAX_ARGS];
 
     builtins_init(); // salva a HOME do usuario
+
+    // o shell ignora Ctrl+C (SIGINT); so o programa em execucao e interrompido
+    signal(SIGINT, SIG_IGN);
 
     while(1){
         printf("\033[32mshell-do-yury\033[0m >");
