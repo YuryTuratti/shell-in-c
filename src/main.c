@@ -5,8 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_ARGS 64
-
 int main(void){
 
     char comando[1024];

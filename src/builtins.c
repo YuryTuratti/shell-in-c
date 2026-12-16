@@ -6,7 +6,6 @@
 #include <stdbool.h>
 
 #define TAMANHO_PATH 1024
-#define MAX_ARGS 64
 
 #ifndef HELP_PATH
     #define HELP_PATH "docs/help.txt"
