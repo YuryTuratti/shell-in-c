@@ -2,6 +2,8 @@
 
 Um shell desenvolvido em **C**, criado do zero para estudar conceitos de sistemas operacionais, manipulação de processos, parsing de comandos, gerenciamento de diretórios e desenvolvimento multiplataforma.
 
+<!-- TODO: adicionar GIF/print do shell rodando -->
+
 > 🚧 **Projeto em desenvolvimento**
 
 ## Sobre o projeto
@@ -22,9 +24,10 @@ Atualmente, o Shell do Yury possui:
 * [x] `pwd`
 * [x] `clear`
 * [x] `help`
-* [x] `mkdir`
 * [x] `delete`
 * [x] `exit`
+* [x] Execução de comandos externos do sistema (`ls`, `mkdir`, `rm`, etc.)
+* [x] Ctrl+C interrompe o programa em execução sem fechar o shell
 * [x] Identificação do sistema operacional
 * [x] Abstração de operações específicas do sistema operacional
 * [x] Busca automática da pasta `HOME`
@@ -63,14 +66,6 @@ Mostra o diretório atual.
 pwd
 ```
 
-### `mkdir`
-
-Cria um novo diretório.
-
-```bash
-mkdir nome_da_pasta
-```
-
 ### `delete`
 
 Remove um diretório **vazio**. Para apagar arquivos, use o `rm` do sistema.
@@ -107,6 +102,19 @@ Encerra o Shell do Yury.
 exit
 ```
 
+### Comandos do sistema
+
+Qualquer comando que não seja interno é executado pelo sistema operacional (`fork` + `execvp` + `waitpid`), com todos os seus argumentos:
+
+```bash
+ls -la
+mkdir -p pasta/subpasta
+rm arquivo.txt
+sleep 10
+```
+
+Ctrl+C interrompe o comando em execução, mas o shell continua aberto.
+
 ## Arquitetura
 
 O projeto possui uma camada de abstração para lidar com diferenças entre sistemas operacionais.
@@ -117,13 +125,13 @@ Por exemplo:
 #ifdef _WIN32
 
 #define CHANGE_DIR(path) _chdir(path)
-#define CREATE_DIR(path) _mkdir(path)
+#define DELETE_DIR(path) _rmdir(path)
 #define CLEAR_SHELL "cls"
 
 #else
 
 #define CHANGE_DIR(path) chdir(path)
-#define CREATE_DIR(path) mkdir(path, 0755)
+#define DELETE_DIR(path) rmdir(path)
 #define CLEAR_SHELL "clear"
 
 #endif
@@ -159,10 +167,9 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
           ▼                     ▼
    Comandos internos      Comandos externos
           │              (fork + execvp + waitpid)
-          ▼
-   cd / pwd / mkdir
-   clear / help
-   delete / exit
+          ▼                     │
+   cd / pwd / delete            ▼
+   clear / help / exit   ls / mkdir / rm ...
 ```
 
 ## Tecnologias
@@ -170,7 +177,6 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
 * C
 * GCC
 * APIs POSIX
-* API do Windows
 * Manipulação de arquivos
 * Manipulação de diretórios
 * Parsing de strings
@@ -179,7 +185,7 @@ sem precisar conhecer diretamente a implementação específica de cada sistema 
 ## Estrutura do projeto
 
 ```text
-mini_shell_new/
+shell-in-c/
 ├── include/
 │   ├── builtins.h
 │   ├── interpretador.h
@@ -189,10 +195,11 @@ mini_shell_new/
 │   ├── main.c           # loop principal (prompt + leitura)
 │   ├── utils.c          # div_args(): separa o comando em argumentos
 │   ├── interpretador.c  # decide entre builtin e comando externo
-│   ├── builtins.c       # cd, pwd, ls, mkdir, delete, clear, help, exit
+│   ├── builtins.c       # cd, pwd, delete, clear, help, exit
 │   └── process.c        # comandos externos com fork/execvp/waitpid
 ├── docs/
 │   └── help.txt
+├── LICENSE
 ├── Makefile
 └── README.md
 ```
@@ -212,7 +219,7 @@ make clean    # remove build/ e o executável
 
 ### Windows
 
-O suporte a Windows ainda não está funcional: a execução de comandos externos usa `fork()`, que não existe no Windows.
+O suporte a Windows ainda não está funcional: a execução de comandos externos usa `fork()`, que não existe no Windows. Por enquanto, compile no Linux, no macOS ou no WSL.
 
 ## Roadmap
 
@@ -225,7 +232,8 @@ O objetivo é evoluir o Shell do Yury para um shell mais completo.
 * [x] `execvp()`
 * [x] `waitpid()`
 * [x] Gerenciamento de processos
-* [ ] Tratamento de sinais
+* [x] Tratamento de `SIGINT` (Ctrl+C não fecha o shell)
+* [ ] Tratamento dos demais sinais
 
 ### Parsing
 
@@ -278,3 +286,7 @@ A implementação está sendo construída gradualmente, buscando compreender o f
 **Sistemas de Informação - UFU**
 
 Projeto desenvolvido para estudos de C, Sistemas Operacionais e desenvolvimento de software multiplataforma.
+
+## Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
