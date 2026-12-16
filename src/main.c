@@ -24,6 +24,19 @@ int main(void){
             printf("\n");
             break;
         }
+
+        // buffer cheio sem '\n': se ainda sobrar texto na linha, ela e longa demais.
+        // descarta o resto ate o '\n' para nao executar o pedaco como outro comando
+        size_t tamanho = strlen(comando);
+        if(tamanho == sizeof(comando) - 1 && comando[tamanho - 1] != '\n'){
+            int c = getchar();
+            if(c != '\n' && c != EOF){
+                while((c = getchar()) != '\n' && c != EOF);
+                fprintf(stderr, "\033[31mlinha muito longa\033[0m\n");
+                continue;
+            }
+        }
+
         comando[strcspn(comando,"\n")] = '\0';
         
         div_args(comando,args);
