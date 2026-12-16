@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 
 #define TAMANHO_PATH 1024
 
@@ -14,11 +13,9 @@
 #if defined(_WIN32) || defined(_WIN64)
 
     #include <direct.h>
-    #include <windows.h>
 
     #define ENV_HOME "USERPROFILE"
     #define GET_CURRENT_DIR(buffer, size) _getcwd(buffer, size)
-    #define CREATE_DIR(path) _mkdir(path)
     #define CHANGE_DIR(path) _chdir(path)
     #define DELETE_DIR(path) _rmdir(path)
     #define CLEAR_SHELL "cls"
@@ -26,13 +23,10 @@
 #else
 
     #include <unistd.h>
-    #include <dirent.h>
-    #include <sys/stat.h>
 
     #define ENV_HOME "HOME"
     #define GET_CURRENT_DIR(buffer, size) getcwd(buffer, size)
     #define CHANGE_DIR(path) chdir(path)
-    #define CREATE_DIR(path) mkdir(path, 0755)
     #define DELETE_DIR(path) rmdir(path)
     #define CLEAR_SHELL "clear"
 
@@ -49,8 +43,6 @@ static Comando comandos[] = {
     {"help",cmd_help},
     {"cd",cmd_cd},
     {"pwd",cmd_pwd},
-    {"mkdir",cmd_mkdir},
-    {"ls",cmd_ls},
     {"exit",cmd_exit},
     {"clear",cmd_clear},
     {"delete",cmd_delete}
@@ -179,28 +171,6 @@ void cmd_help(char *args[]){
 
 //---------------------------------------------------------//
 
-void cmd_mkdir(char *args[]){
-
-    if(args[1] == NULL){
-        printf("\033[31mDe um nome para o diretorio\033[0m\n");
-        return;
-    }
-    else if(args[2] != NULL){
-        printf("\033[31mArgumento nao permitido\033[0m\n");
-        return;
-    }
-    else{
-        if(CREATE_DIR(args[1]) == 0){
-            printf("Diretorio criado\n");
-        }
-        else{
-            printf("Erro ao criar o Diretorio\n");
-        }
-    }
-}
-
-//---------------------------------------------------------//
-
 void cmd_exit(char *args[]){
 
     if(args[1] != NULL){
@@ -231,61 +201,4 @@ void cmd_delete(char *args[]){
         perror("delete");
         return;
     }
-}
-
-//---------------------------------------------------------//
-
-void cmd_ls(char *args[]){
-
-    bool mostrar_ocultos = false;
-
-    if(args[1] != NULL && strcmp(args[1],"-la") == 0){
-        mostrar_ocultos = true;
-    }
-
-    #ifdef _WIN32 
-
-        WIN32_FIND_DATA dados;
-        HANDLE dir = FindFirstFile("*", &dados);
-
-        if (dir == INVALID_HANDLE_VALUE) {
-            printf("\033[31mErro ao abrir diretorio\033[0m\n");
-            return;
-        }
-        do {
-
-            if (!mostrar_ocultos) {
-
-                if ((dados.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN) || dados.cFileName[0] == '.'){
-                    continue;
-                }
-            }
-            printf("%s\n", dados.cFileName);        
-        } while (FindNextFile(dir, &dados));
-
-        FindClose(dir);
-
-        #else
-
-            DIR *dir = opendir(".");
-
-            if(dir == NULL){
-                printf("\033[31mErro ao abrir diretorio\033[0m\n");
-                return;
-            }
-
-            struct dirent *entrada;
-
-            while((entrada = readdir(dir)) != NULL){
-
-                if(!mostrar_ocultos && entrada->d_name[0] == '.'){
-                    continue;
-                }
-                printf("%s\n", entrada->d_name);
-            }
-            closedir(dir);
-        
-
-
-    #endif 
 }
