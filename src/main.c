@@ -17,7 +17,8 @@ int main(void){
     signal(SIGINT, SIG_IGN);
 
     while(1){
-        printf("\033[32mshell-do-yury\033[0m >");
+        printf("\033[32mshell-do-yury\033[0m > ");
+        fflush(stdout);
 
         // fgets retorna NULL no EOF (Ctrl+D) ou em erro: encerra o shell
         if(fgets(comando, sizeof(comando), stdin) == NULL){

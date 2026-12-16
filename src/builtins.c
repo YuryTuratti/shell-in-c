@@ -70,7 +70,7 @@ void builtins_init(void){
     char *env_home = getenv(ENV_HOME);
 
     if(env_home == NULL || strlen(env_home) >= TAMANHO_PATH){
-        printf("\033[31mErro ao buscar a home\033[0m\n");
+        fprintf(stderr, "\033[31mErro ao buscar a home\033[0m\n");
         home_global[0] = '\0';
         return;
     }
@@ -83,7 +83,7 @@ void builtins_init(void){
 void cmd_cd(char *args[]){
 
     if(args[1] != NULL && args[2] != NULL){
-        printf("\033[31mArgumentos demais\033[0m\n");
+        fprintf(stderr, "\033[31mArgumentos demais\033[0m\n");
         return;
     }
 
@@ -91,21 +91,15 @@ void cmd_cd(char *args[]){
     if(args[1] == NULL || strcmp(args[1], "~") == 0){
 
         if(home_global[0] == '\0'){
-            printf("\033[31mHOME nao definida\033[0m\n");
+            fprintf(stderr, "\033[31mHOME nao definida\033[0m\n");
         }
-        else if(CHANGE_DIR(home_global) == 0){
-            printf("Diretorio alterado para a home com sucesso!\n");
-        }
-        else{
-            printf("\033[31mErro ao tentar ir para a Home!\033[0m\n");
+        else if(CHANGE_DIR(home_global) != 0){
+            perror("cd");
         }
         return;
     }
 
-    if(CHANGE_DIR(args[1]) == 0){
-        printf("Diretorio alterado com sucesso!\n");
-    }
-    else{
+    if(CHANGE_DIR(args[1]) != 0){
         perror("cd");
     }
 }
@@ -115,7 +109,7 @@ void cmd_cd(char *args[]){
 void cmd_pwd(char *args[]){
 
     if(args[1] != NULL){
-        printf("\033[31mArgumento nao permitido\033[0m\n");
+        fprintf(stderr, "\033[31mArgumento nao permitido\033[0m\n");
         return;
     }
     
@@ -126,7 +120,7 @@ void cmd_pwd(char *args[]){
             printf("%s\n", caminho);
         }
         else{
-            printf("Erro ao buscar diretorio atual\n");
+            perror("pwd");
         }
     }
 }
@@ -138,7 +132,7 @@ void cmd_clear(char *args[]){
         system(CLEAR_SHELL);
     }
     else{
-        printf("\033[31mArgumento nao permitido\033[0m\n");
+        fprintf(stderr, "\033[31mArgumento nao permitido\033[0m\n");
     }
 }
 //---------------------------------------------------------//
@@ -146,7 +140,7 @@ void cmd_clear(char *args[]){
 void cmd_help(char *args[]){
 
     if(args[1] != NULL){
-        printf("\033[31mArgumento nao permitido\033[0m\n");
+        fprintf(stderr, "\033[31mArgumento nao permitido\033[0m\n");
         return;
     }
     else{
@@ -155,7 +149,7 @@ void cmd_help(char *args[]){
         FILE *arquivo = fopen(HELP_PATH, "r");
 
         if(arquivo == NULL){
-            printf("Erro ao abrir o arquivo de ajuda\n");
+            perror("help");
             return;
         }
 
@@ -174,7 +168,7 @@ void cmd_help(char *args[]){
 void cmd_exit(char *args[]){
 
     if(args[1] != NULL){
-        printf("\033[31mArgumento nao permitido\033[0m\n");
+        fprintf(stderr, "\033[31mArgumento nao permitido\033[0m\n");
         return;
     }
     else{
@@ -188,12 +182,12 @@ void cmd_exit(char *args[]){
 void cmd_delete(char *args[]){
 
     if (args[1] == NULL) {
-        printf("\033[31mAdicione o nome do diretorio\033[0m\n");
+        fprintf(stderr, "\033[31mAdicione o nome do diretorio\033[0m\n");
         return;
     }
 
     if (args[2] != NULL) {
-        printf("\033[31mArgumentos demais\033[0m\n");
+        fprintf(stderr, "\033[31mArgumentos demais\033[0m\n");
         return;
     }
 
